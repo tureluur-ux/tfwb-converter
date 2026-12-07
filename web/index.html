@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Convert images, documents, data, and media with tfwb-converter: free and open source.">
+  <title>tfwb-converter — simple, open file conversion</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --paper: #fff;
+      --canvas: #f5f7fb;
+      --brand: #6954e8;
+      --brand-dark: #4c3ac4;
+      --mint: #d7f5e8;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--canvas); }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 22px max(24px, calc((100% - 1120px) / 2)); background: var(--paper); border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 750; letter-spacing: -.5px; }
+    .brand-mark { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 11px; color: white; background: var(--brand); font-size: 19px; }
+    header a { color: var(--muted); font-size: 14px; text-decoration: none; }
+    main { max-width: 860px; margin: 62px auto 70px; padding: 0 22px; }
+    .eyebrow { color: var(--brand); font-size: 12px; font-weight: 750; letter-spacing: 1.4px; text-transform: uppercase; }
+    h1 { margin: 12px 0; font-size: clamp(36px, 6vw, 56px); letter-spacing: -2.6px; line-height: 1.05; }
+    .intro { max-width: 610px; margin: 0; color: var(--muted); font-size: 17px; line-height: 1.65; }
+    .card { margin-top: 35px; padding: 26px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: 0 16px 48px #27334c0d; }
+    .drop { display: grid; min-height: 195px; align-content: center; justify-items: center; gap: 9px; border: 1.5px dashed #c7cce0; border-radius: 13px; background: #fafaff; cursor: pointer; transition: .15s ease; }
+    .drop:hover, .drop.dragging { border-color: var(--brand); background: #f5f3ff; }
+    .upload-icon { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 13px; color: var(--brand); background: #eeebff; font-size: 22px; }
+    .drop strong { font-size: 16px; }
+    .drop span { color: var(--muted); font-size: 13px; }
+    .drop input { display: none; }
+    .file-name { max-width: 95%; overflow: hidden; color: #363b53 !important; text-overflow: ellipsis; white-space: nowrap; }
+    .controls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 14px; margin-top: 23px; }
+    label { display: grid; gap: 8px; color: #414a5f; font-size: 13px; font-weight: 650; }
+    select { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: white; font: inherit; }
+    .arrow { padding-bottom: 12px; color: #8c94a7; }
+    button { width: 100%; margin-top: 20px; padding: 14px; border: 0; border-radius: 10px; color: white; background: var(--brand); font: inherit; font-weight: 700; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+    button:hover:not(:disabled) { background: var(--brand-dark); transform: translateY(-1px); }
+    button:disabled { cursor: not-allowed; opacity: .48; }
+    .status { min-height: 21px; margin: 12px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
+    .status.error { color: #b42338; }
+    .status.success { color: #167447; }
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+    .feature { padding: 17px; border: 1px solid var(--line); border-radius: 12px; background: #ffffffa6; }
+    .feature b { display: block; margin-bottom: 6px; font-size: 13px; }
+    .feature span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 29px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 600px) {
+      main { margin-top: 43px; }
+      .card { padding: 17px; }
+      .controls { grid-template-columns: 1fr; gap: 12px; }
+      .arrow { display: none; }
+      .features { grid-template-columns: 1fr; gap: 9px; }
+      footer { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">↗</span> tfwb-converter</div>
+    <a href="https://github.com/tureluur-ux/tfwb-converter" target="_blank" rel="noreferrer">Open source ↗</a>
+  </header>
+  <main>
+    <div class="eyebrow">Free file conversion</div>
+    <h1>Your files,<br>in the right format.</h1>
+    <p class="intro">Convert images, documents, data and media in a few clicks. Free to use, open source, with clear limits and no paid services.</p>
+    <section class="card" aria-label="File converter">
+      <label class="drop" id="drop-zone" for="file-input">
+        <span class="upload-icon" aria-hidden="true">↑</span>
+        <strong>Drop a file here or browse</strong>
+        <span>Maximum upload size: 50 MB</span>
+        <span class="file-name" id="file-name"></span>
+        <input id="file-input" type="file">
+      </label>
+      <div class="controls">
+        <label>Convert from
+          <select id="source-format" aria-label="Source format" disabled><option>Select a file first</option></select>
+        </label>
+        <span class="arrow" aria-hidden="true">→</span>
+        <label>Convert to
+          <select id="target-format" aria-label="Target format" disabled><option>Select a file first</option></select>
+        </label>
+      </div>
+      <button id="convert-button" type="button" disabled>Convert file</button>
+      <p class="status" id="status" role="status" aria-live="polite">Choose a file to see available conversions.</p>
+    </section>
+    <section class="features" aria-label="About the converter">
+      <div class="feature"><b>Practical formats</b><span>Images, text, spreadsheets, PDFs, office documents and audio/video.</span></div>
+      <div class="feature"><b>Private by design</b><span>Files are processed for conversion and are not stored as a user library.</span></div>
+      <div class="feature"><b>Honest limits</b><span>50 MB uploads. Media conversion needs optional FFmpeg on the server.</span></div>
+    </section>
+    <footer><span>Free and open source · MIT license</span><span>Some formats need optional server tools. Scanned PDFs need OCR, which is not included.</span></footer>
+  </main>
+  <script>
+    const fileInput = document.querySelector("#file-input");
+    const sourceSelect = document.querySelector("#source-format");
+    const targetSelect = document.querySelector("#target-format");
+    const convertButton = document.querySelector("#convert-button");
+    const status = document.querySelector("#status");
+    const dropZone = document.querySelector("#drop-zone");
+    let selectedFile = null;
+    let formats = {};
+
+    function setStatus(message, kind = "") {
+      status.textContent = message;
+      status.className = `status ${kind}`;
+    }
+
+    function updateFile(file) {
+      selectedFile = file;
+      document.querySelector("#file-name").textContent = file ? file.name : "";
+      const extension = file?.name.split(".").pop().toLowerCase();
+      const targets = formats[extension] || [];
+      sourceSelect.replaceChildren(new Option(extension ? `.${extension}` : "Unknown format", extension || ""));
+      sourceSelect.disabled = !extension;
+      targetSelect.replaceChildren(...targets.map(ext => new Option(`.${ext}`, ext)));
+      targetSelect.disabled = targets.length === 0;
+      convertButton.disabled = !file || !targets.length;
+      setStatus(targets.length
+        ? `${targets.length} target format${targets.length === 1 ? "" : "s"} available.`
+        : "This file format is not supported. Check the README for supported formats.",
+        targets.length ? "" : "error");
+    }
+
+    fileInput.addEventListener("change", () => updateFile(fileInput.files[0]));
+    for (const eventName of ["dragenter", "dragover"]) {
+      dropZone.addEventListener(eventName, event => {
+        event.preventDefault();
+        dropZone.classList.add("dragging");
+      });
+    }
+    for (const eventName of ["dragleave", "drop"]) {
+      dropZone.addEventListener(eventName, event => {
+        event.preventDefault();
+        dropZone.classList.remove("dragging");
+      });
+    }
+    dropZone.addEventListener("drop", event => {
+      const file = event.dataTransfer.files[0];
+      if (file) updateFile(file);
+    });
+
+    convertButton.addEventListener("click", async () => {
+      if (!selectedFile || !targetSelect.value) return;
+      convertButton.disabled = true;
+      convertButton.textContent = "Converting…";
+      setStatus("Processing your file…");
+      try {
+        const body = new FormData();
+        body.append("file", selectedFile);
+        body.append("target_format", targetSelect.value);
+        const response = await fetch("/api/convert", { method: "POST", body });
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.detail || "Conversion failed.");
+        }
+        const blob = await response.blob();
+        const disposition = response.headers.get("content-disposition") || "";
+        const filename = disposition.match(/filename="([^"]+)"/)?.[1] || `converted.${targetSelect.value}`;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(url);
+        setStatus("Done — your download has started.", "success");
+      } catch (error) {
+        setStatus(error.message, "error");
+      } finally {
+        convertButton.disabled = !selectedFile || !formats[selectedFile.name.split(".").pop().toLowerCase()]?.length;
+        convertButton.textContent = "Convert file";
+      }
+    });
+
+    fetch("/api/formats")
+      .then(response => {
+        if (!response.ok) throw new Error("Could not load supported formats.");
+        return response.json();
+      })
+      .then(catalog => { formats = catalog; })
+      .catch(error => setStatus(error.message, "error"));
+  </script>
+</body>
+</html>
