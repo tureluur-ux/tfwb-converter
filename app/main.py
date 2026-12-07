@@ -2,6 +2,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.converters import MAX_FILE_BYTES, convert_file, format_catalog
 
@@ -45,3 +46,6 @@ async def convert(file: UploadFile = File(...), target_format: str = Form(...)) 
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     headers = {"Content-Disposition": f'attachment; filename="{output_name}"'}
     return StreamingResponse(iter([result]), media_type=media_type, headers=headers)
+
+
+app.mount("/", StaticFiles(directory=WEB_DIR), name="web")
